@@ -274,7 +274,7 @@ public class KeystrokeHud {
             case GLFW.GLFW_KEY_LEFT -> "LFT";
             case GLFW.GLFW_KEY_RIGHT -> "RGT";
             default -> {
-                String name = GLFW.glfwGetKeyName(code, 0);
+                String name = translationKey.startsWith("key.mouse") ? null : GLFW.glfwGetKeyName(code, 0);
                 yield (name != null && !name.isEmpty()) ? name.toUpperCase() : "?";
             }
         };
@@ -327,6 +327,7 @@ public class KeystrokeHud {
     }
 
     private boolean isPhysicalKeyDown(KeyBinding key) {
+        if (key.getBoundKeyTranslationKey().startsWith("key.mouse")) return key.isPressed();
         int code = getKeyInfo(key).code();
         if (code < 0) return false;
         long win = MinecraftClient.getInstance().getWindow().getHandle();
