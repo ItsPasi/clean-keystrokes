@@ -40,8 +40,6 @@ public class KeystrokeHud {
 
         if (client.options.hudHidden) return;
 
-        long win = client.getWindow().getHandle();
-
         long frameNow       = System.currentTimeMillis();
         KeystrokeConfig cfg  = KeystrokeConfig.get();
         if (!cfg.hudVisible) return;
@@ -99,8 +97,8 @@ public class KeystrokeHud {
         }
 
         // Mouse Row
-        boolean lmbDown = showClicks && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT)  == GLFW.GLFW_PRESS;
-        boolean rmbDown = showClicks && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        boolean lmbDown = showClicks && client.options.attackKey.isPressed();
+        boolean rmbDown = showClicks && client.options.useKey.isPressed();
 
         float lmbT = anim ? KeyPressAnimator.update(KeyPressAnimator.LMB, lmbDown, delta) : (lmbDown ? 1f : 0f);
         float rmbT = anim ? KeyPressAnimator.update(KeyPressAnimator.RMB, rmbDown, delta) : (rmbDown ? 1f : 0f);
