@@ -89,8 +89,6 @@ public class KeystrokeHud {
                 frameNow
         );
 
-        long win = client.getWindow().handle();
-
         // WASD
         drawMovementKey(ctx, cfg, lay.col1, lay.rowW, kS, kS,
                 client.options.keyUp, HudTextures.KEY_W, KeyPressAnimator.W,
@@ -140,10 +138,8 @@ public class KeystrokeHud {
         }
 
         // Mouse Row
-        boolean lmbDown = showClicks
-                && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-        boolean rmbDown = showClicks
-                && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        boolean lmbDown = showClicks && client.options.keyAttack.isDown();
+        boolean rmbDown = showClicks && client.options.keyUse.isDown();
 
         float lmbT = anim
                 ? KeyPressAnimator.update(KeyPressAnimator.LMB, lmbDown, delta)
