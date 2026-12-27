@@ -20,8 +20,6 @@ public class KeystrokeHud {
 
     public static final CpsCounter lmbCps = new CpsCounter();
     public static final CpsCounter rmbCps = new CpsCounter();
-    public static boolean leftMouseDown;
-    public static boolean rightMouseDown;
 
     private long lastSyncedKeyPressTick = Long.MIN_VALUE;
     private boolean tickForwardPressed;
@@ -139,10 +137,8 @@ public class KeystrokeHud {
         }
 
         // Mouse Row
-        boolean lmbDown = showClicks
-            && leftMouseDown;
-        boolean rmbDown = showClicks &&
-                rightMouseDown;
+        boolean lmbDown = showClicks && client.options.keyAttack.isDown();
+        boolean rmbDown = showClicks && client.options.keyUse.isDown();
 
         float lmbT = anim
                 ? KeyPressAnimator.update(KeyPressAnimator.LMB, lmbDown, delta)
