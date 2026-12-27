@@ -38,68 +38,10 @@ public class KeystrokeHud {
         return client.debugEntries.isCurrentlyEnabled(DebugScreenEntries.GAME_VERSION);
     }
 
-    private boolean isHudHidden(Minecraft client) {
-        Boolean hudHidden = getBooleanMethod(client.gui.hud, "hidden");
-        if (hudHidden != null) return hudHidden;
-
-        hudHidden = getBooleanMethod(client.gui.hud, "isHidden");
-        if (hudHidden != null) return hudHidden;
-
-        hudHidden = getBooleanField(client.gui.hud, "hidden");
-        if (hudHidden != null) return hudHidden;
-
-        hudHidden = getBooleanField(client.gui.hud, "hudHidden");
-        if (hudHidden != null) return hudHidden;
-
-        hudHidden = getBooleanField(client.options, "hideGui");
-        if (hudHidden != null) return hudHidden;
-
-        hudHidden = getBooleanField(client.options, "hudHidden");
-        return hudHidden != null && hudHidden;
-    }
-
-    private Boolean getBooleanMethod(Object target, String name) {
-        Class<?> type = target.getClass();
-        while (type != null) {
-            try {
-                java.lang.reflect.Method method = type.getDeclaredMethod(name);
-                if (method.getReturnType() == boolean.class || method.getReturnType() == Boolean.class) {
-                    method.setAccessible(true);
-                    return (Boolean) method.invoke(target);
-                }
-                return null;
-            } catch (NoSuchMethodException ignored) {
-                type = type.getSuperclass();
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                return null;
-            }
-        }
-        return null;
-    }
-
-    private Boolean getBooleanField(Object target, String name) {
-        Class<?> type = target.getClass();
-        while (type != null) {
-            try {
-                java.lang.reflect.Field field = type.getDeclaredField(name);
-                if (field.getType() == boolean.class || field.getType() == Boolean.class) {
-                    field.setAccessible(true);
-                    return (Boolean) field.get(target);
-                }
-                return null;
-            } catch (NoSuchFieldException ignored) {
-                type = type.getSuperclass();
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                return null;
-            }
-        }
-        return null;
-    }
-
     public void onHudRender(GuiGraphicsExtractor ctx) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || hideOverlayOnDebugScreen(client)) return;
-        if (isHudHidden(client)) return;
+        if (client.gui.hud.isHidden()) return;
 
         long frameNow = System.currentTimeMillis();
         KeystrokeConfig cfg = KeystrokeConfig.get();
