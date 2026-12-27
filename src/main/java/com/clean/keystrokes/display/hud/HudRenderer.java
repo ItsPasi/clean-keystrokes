@@ -3,7 +3,7 @@ package com.clean.keystrokes.display.hud;
 import com.clean.keystrokes.display.util.MouseTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -32,7 +32,7 @@ public final class HudRenderer {
 
     public static void drawTexture(GuiGraphicsExtractor ctx, Identifier tex,
                                    int x, int y, int w, int h, int color) {
-        ctx.blit(RenderPipelines.GUI_TEXTURED, tex,
+        ctx.blit(GuiPipeline.TEXTURED, tex,
                 x, y, 0f, 0f, w, h, 1, 1, 1, 1, color);
     }
 
@@ -226,7 +226,7 @@ public final class HudRenderer {
         float fy = (float) (sy - by);
 
         ctx.pose().translate(fx, fy);
-        ctx.blit(RenderPipelines.GUI_TEXTURED, HudTextures.DOT,
+        ctx.blit(GuiPipeline.TEXTURED, HudTextures.DOT,
                 bx, by, 0f, 0f, size, size, 1, 1, 1, 1, color);
         ctx.pose().translate(-fx, -fy);
     }

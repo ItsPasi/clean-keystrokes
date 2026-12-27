@@ -14,6 +14,9 @@ public class MouseHandlerClickMixin {
 
     @Inject(method = "onButton", at = @At("HEAD"))
     private void onMouseButton(long handle, MouseButtonInfo rawButtonInfo, int action, CallbackInfo ci) {
+        if (rawButtonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT) KeystrokeHud.leftMouseDown = action == 1;
+        if (rawButtonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT) KeystrokeHud.rightMouseDown = action == 1;
+
         // action == 1 is GLFW_PRESS (leading edge only, not hold)
         if (action == 1) {
             if (rawButtonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT) KeystrokeHud.lmbCps.registerClick();

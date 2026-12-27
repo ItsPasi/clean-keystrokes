@@ -7,7 +7,6 @@ import com.clean.keystrokes.display.util.MouseTracker;
 import com.clean.keystrokes.display.util.RainbowColor;
 import com.clean.keystrokes.mixin.KeyMappingAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,6 +20,8 @@ public class KeystrokeHud {
 
     public static final CpsCounter lmbCps = new CpsCounter();
     public static final CpsCounter rmbCps = new CpsCounter();
+    public static boolean leftMouseDown;
+    public static boolean rightMouseDown;
 
     private long lastSyncedKeyPressTick = Long.MIN_VALUE;
     private boolean tickForwardPressed;
@@ -95,7 +96,7 @@ public class KeystrokeHud {
         return null;
     }
 
-    public void onHudRender(GuiGraphicsExtractor ctx, DeltaTracker tickCounter) {
+    public void onHudRender(GuiGraphicsExtractor ctx) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || hideOverlayOnDebugScreen(client)) return;
         if (isHudHidden(client)) return;
@@ -106,7 +107,7 @@ public class KeystrokeHud {
         HudLayout lay = new HudLayout(cfg);
         int kS = lay.keySize;
         int hH = lay.halfHeight;
-        float delta = tickCounter.getRealtimeDeltaTicks();
+        float delta = client.getDeltaTracker().getRealtimeDeltaTicks();
         boolean anim = cfg.pressAnimation;
         Screen currentScreen = client.gui.screen();
         boolean showInputs = currentScreen == null || currentScreen instanceof AbstractContainerScreen;
@@ -197,9 +198,9 @@ public class KeystrokeHud {
 
         // Mouse Row
         boolean lmbDown = showClicks
-            && client.mouseHandler.isLeftPressed();
+            && leftMouseDown;
         boolean rmbDown = showClicks &&
-                client.mouseHandler.isRightPressed();
+                rightMouseDown;
 
         float lmbT = anim
                 ? KeyPressAnimator.update(KeyPressAnimator.LMB, lmbDown, delta)
