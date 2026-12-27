@@ -31,7 +31,7 @@ public class KeystrokeHud {
     private final IdentityHashMap<KeyBinding, KeyInfo> keyInfoCache = new IdentityHashMap<>();
 
     private boolean hideOverlayOnDebugScreen(MinecraftClient client) {
-        return client.getDebugHud().shouldShowDebugHud() && !client.getEntityRenderDispatcher().shouldRenderHitboxes();
+        return client.getDebugHud().shouldShowDebugHud();
     }
 
     public void onHudRender(DrawContext ctx, RenderTickCounter tickCounter) {
