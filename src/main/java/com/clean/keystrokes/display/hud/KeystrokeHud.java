@@ -41,6 +41,7 @@ public class KeystrokeHud {
 
         long frameNow       = System.currentTimeMillis();
         KeystrokeConfig cfg  = KeystrokeConfig.get();
+        if (!cfg.hudVisible) return;
         HudLayout lay        = new HudLayout(cfg);
         int kS               = lay.keySize;
         int hH               = lay.halfHeight;
@@ -83,9 +84,12 @@ public class KeystrokeHud {
         drawMovementKey(ctx, cfg, lay.col0, lay.rowASD, kS, kS, client.options.leftKey, HudTextures.KEY_A, KeyPressAnimator.A, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
         drawMovementKey(ctx, cfg, lay.col1, lay.rowASD, kS, kS, client.options.backKey, HudTextures.KEY_S, KeyPressAnimator.S, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
         drawMovementKey(ctx, cfg, lay.col2, lay.rowASD, kS, kS, client.options.rightKey, HudTextures.KEY_D, KeyPressAnimator.D, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
-
-        // SPACE
-        drawKey(ctx, cfg, lay.spaceX, lay.rowSpace, lay.spaceW, hH, "—", HudTextures.KEY_SPACE, KeyPressAnimator.SPACE, client.options.jumpKey, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
+        KeystrokeConfig.SpacebarAppearance spaceAppearance = cfg.spacebarAppearance == null
+                ? KeystrokeConfig.SpacebarAppearance.SYMBOL : cfg.spacebarAppearance;
+        String spaceLabel = spaceAppearance == KeystrokeConfig.SpacebarAppearance.ASSIGNED_KEY
+                ? client.options.jumpKey.getBoundKeyLocalizedText().getString().toUpperCase(java.util.Locale.ROOT)
+                : "—";
+        drawKey(ctx, cfg, lay.spaceX, lay.rowSpace, lay.spaceW, hH, spaceLabel, HudTextures.KEY_SPACE, KeyPressAnimator.SPACE, client.options.jumpKey, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
         if (cfg.showSneakSprintRow) {
             drawKey(ctx, cfg, lay.sneakX, lay.rowSneakSprint, lay.sneakW, hH, "SNK", HudTextures.KEY_SNK, KeyPressAnimator.SNEAK, client.options.sneakKey, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
             drawKey(ctx, cfg, lay.sprintX, lay.rowSneakSprint, lay.sprintW, hH, "SPR", HudTextures.KEY_SPR, KeyPressAnimator.SPRINT, client.options.sprintKey, anim, delta, rainbowFgIdle, rainbowFgPressed, rainbowBgIdle, rainbowBgPressed, rainbowShadowIdle, rainbowShadowPressed, showInputs);
@@ -121,12 +125,37 @@ public class KeystrokeHud {
         boolean idleCustomShadowColor = idleShadow
                 && (cfg.useCustomTextShadowColor || cfg.rainbowKeyTextShadow);
 
-        HudRenderer.drawTexture(ctx, HudTextures.KEY_LMB, lay.stripLmbX, lay.rowMouse, lay.stripLmbW, hH, lmbBg);
-        HudRenderer.drawCenteredNumber(ctx, showClicks ? lmbCps.getCps(frameNow) : 0, lay.stripLmbX, lay.rowMouse, lay.stripLmbW, hH, lmbFg, lmbShadow, lmbShadowColor, lmbCustomShadowColor, lay.scale);
+        drawMouseButton(ctx, cfg, lay.stripLmbX, lay.rowMouse, lay.stripLmbW, hH,
+                HudTextures.KEY_LMB, HudTextures.ICON_LMB, "L",
+                showClicks ? lmbCps.getCps(frameNow) : 0,
+                lmbBg, lmbFg, lmbShadow, lmbShadowColor, lmbCustomShadowColor, lay.scale);
         HudRenderer.drawTexture(ctx, HudTextures.KEY_MOUSE_CENTER, lay.stripCenterX, lay.rowMouse, lay.stripCenterW, hH, resolveIdleBg(cfg, rainbowBgIdle));
         HudRenderer.drawDotWithTrail(ctx, lay.dotSize, resolveIdleFg(cfg, rainbowFgIdle), idleShadow, idleShadowColor, idleCustomShadowColor, frameNow);
-        HudRenderer.drawTexture(ctx, HudTextures.KEY_RMB, lay.stripRmbX, lay.rowMouse, lay.stripRmbW, hH, rmbBg);
-        HudRenderer.drawCenteredNumber(ctx, showClicks ? rmbCps.getCps(frameNow) : 0, lay.stripRmbX, lay.rowMouse, lay.stripRmbW, hH, rmbFg, rmbShadow, rmbShadowColor, rmbCustomShadowColor, lay.scale);
+        drawMouseButton(ctx, cfg, lay.stripRmbX, lay.rowMouse, lay.stripRmbW, hH,
+                HudTextures.KEY_RMB, HudTextures.ICON_RMB, "R",
+                showClicks ? rmbCps.getCps(frameNow) : 0,
+                rmbBg, rmbFg, rmbShadow, rmbShadowColor, rmbCustomShadowColor, lay.scale);
+    }
+
+    private void drawMouseButton(DrawContext ctx, KeystrokeConfig cfg,
+                                 int x, int y, int w, int h,
+                                 net.minecraft.util.Identifier background,
+                                 net.minecraft.util.Identifier icon,
+                                 String idleLabel, int cps,
+                                 int bg, int fg, boolean shadow,
+                                 int shadowColor, boolean customShadowColor, double scale) {
+        if (cfg.cpsDisplay == KeystrokeConfig.CpsDisplay.ALWAYS_SHOW
+                || (cfg.cpsDisplay == KeystrokeConfig.CpsDisplay.WHILE_CLICKING && cps > 0)) {
+            HudRenderer.drawTexture(ctx, background, x, y, w, h, bg);
+            HudRenderer.drawCenteredNumber(ctx, cps, x, y, w, h,
+                    fg, shadow, shadowColor, customShadowColor, scale);
+        } else if (cfg.useMouseButtonIcons) {
+            HudRenderer.drawIconKey(ctx, x, y, w, h, background, icon,
+                    bg, fg, shadow, shadowColor, customShadowColor);
+        } else {
+            HudRenderer.drawLabelKey(ctx, x, y, w, h, idleLabel, background,
+                    bg, fg, shadow, shadowColor, customShadowColor, scale);
+        }
     }
 
     private void drawKey(DrawContext ctx, KeystrokeConfig cfg,
@@ -148,6 +177,25 @@ public class KeystrokeHud {
                 ? resolveTextShadowColor(cfg, t, rainbowShadowIdle, rainbowShadowPressed)
                 : 0;
         boolean customTextShadowColor = textShadow && resolveTextShadowUsesCustomColor(cfg, t);
+
+        net.minecraft.util.Identifier icon = null;
+        if (cfg.useWasdIcons) {
+            if (tex.equals(HudTextures.KEY_W)) icon = HudTextures.ICON_W;
+            else if (tex.equals(HudTextures.KEY_A)) icon = HudTextures.ICON_A;
+            else if (tex.equals(HudTextures.KEY_S)) icon = HudTextures.ICON_S;
+            else if (tex.equals(HudTextures.KEY_D)) icon = HudTextures.ICON_D;
+        }
+        if (tex.equals(HudTextures.KEY_SPACE)
+                && cfg.spacebarAppearance == KeystrokeConfig.SpacebarAppearance.ICON) icon = HudTextures.ICON_SPACE;
+        if (cfg.useShiftSprintIcons) {
+            if (tex.equals(HudTextures.KEY_SNK)) icon = HudTextures.ICON_SNEAK;
+            else if (tex.equals(HudTextures.KEY_SPR)) icon = HudTextures.ICON_SPRINT;
+        }
+        if (icon != null) {
+            HudRenderer.drawIconKey(ctx, x, y, w, h, tex, icon, bg, fg,
+                    textShadow, textShadowColor, customTextShadowColor);
+            return;
+        }
 
         HudRenderer.drawLabelKey(ctx, x, y, w, h, label, tex, bg, fg, textShadow, textShadowColor, customTextShadowColor, cfg.hudScale);
     }
