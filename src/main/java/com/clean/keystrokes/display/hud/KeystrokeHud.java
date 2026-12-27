@@ -138,10 +138,8 @@ public class KeystrokeHud {
         }
 
         // Mouse Row
-        boolean lmbDown = showClicks
-            && client.mouseHandler.isLeftPressed();
-        boolean rmbDown = showClicks &&
-                client.mouseHandler.isRightPressed();
+        boolean lmbDown = showClicks && client.options.keyAttack.isDown();
+        boolean rmbDown = showClicks && client.options.keyUse.isDown();
 
         float lmbT = anim
                 ? KeyPressAnimator.update(KeyPressAnimator.LMB, lmbDown, delta)
