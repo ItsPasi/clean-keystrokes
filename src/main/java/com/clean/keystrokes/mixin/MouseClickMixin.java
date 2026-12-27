@@ -1,6 +1,7 @@
 package com.clean.keystrokes.mixin;
 
 import com.clean.keystrokes.display.hud.KeystrokeHud;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -18,12 +19,12 @@ public class MouseClickMixin {
             MinecraftClient client = MinecraftClient.getInstance();
 
             // Check if the key being pressed is the one bound to Attack (LMB)
-            if (key.equals(client.options.attackKey.getDefaultKey())) {
+            if (!client.options.attackKey.isPressed() && key.equals(KeyBindingHelper.getBoundKeyOf(client.options.attackKey))) {
                 KeystrokeHud.lmbCps.registerClick();
             }
 
             // Check if the key being pressed is the one bound to Use (RMB)
-            if (key.equals(client.options.useKey.getDefaultKey())) {
+            if (!client.options.useKey.isPressed() && key.equals(KeyBindingHelper.getBoundKeyOf(client.options.useKey))) {
                 KeystrokeHud.rmbCps.registerClick();
             }
         }
