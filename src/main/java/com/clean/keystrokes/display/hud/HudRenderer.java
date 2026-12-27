@@ -36,6 +36,21 @@ public final class HudRenderer {
                 x, y, 0f, 0f, w, h, 1, 1, 1, 1, color);
     }
 
+    public static void drawIconKey(GuiGraphicsExtractor ctx, int x, int y, int w, int h,
+                                   Identifier background, Identifier icon, int bgColor, int fgColor,
+                                   boolean shadow, int shadowColor, boolean customShadowColor) {
+        drawTexture(ctx, background, x, y, w, h, bgColor);
+        if (shadow) {
+            int tint = customShadowColor ? shadowColor
+                    : (((fgColor >>> 24) & 0xff) << 24)
+                    | (((fgColor >>> 16) & 0xff) / 4 << 16)
+                    | (((fgColor >>> 8) & 0xff) / 4 << 8)
+                    | ((fgColor & 0xff) / 4);
+            drawTexture(ctx, icon, x + 1, y + 1, w, h, tint);
+        }
+        drawTexture(ctx, icon, x, y, w, h, fgColor);
+    }
+
     public static void drawLabelKey(GuiGraphicsExtractor ctx, int x, int y, int w, int h,
                                     String label, Identifier tex, int bgColor, int fgColor,
                                     boolean shadow, int shadowColor, boolean customShadowColor,
