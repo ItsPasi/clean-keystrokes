@@ -419,6 +419,7 @@ public class KeystrokeHud {
     }
 
     private boolean isPhysicalKeyDown(KeyMapping key) {
+        if (key.saveString().startsWith("key.mouse")) return key.isDown();
         return InputConstants.isKeyDown(((KeyMappingAccessor) key).key().getValue());
     }
 
