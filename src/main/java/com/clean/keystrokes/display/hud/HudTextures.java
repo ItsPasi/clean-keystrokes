@@ -20,5 +20,14 @@ public final class HudTextures {
     public static final Identifier KEY_LMB          = id("key_lmb.png");
     public static final Identifier KEY_RMB          = id("key_rmb.png");
     public static final Identifier KEY_MOUSE_CENTER = id("key_mouse_center.png");
+    public static final Identifier ICON_W = id("icons/w.png");
+    public static final Identifier ICON_A = id("icons/a.png");
+    public static final Identifier ICON_S = id("icons/s.png");
+    public static final Identifier ICON_D = id("icons/d.png");
+    public static final Identifier ICON_SPACE = id("icons/space.png");
+    public static final Identifier ICON_SNEAK = id("icons/sneak.png");
+    public static final Identifier ICON_SPRINT = id("icons/sprint.png");
+    public static final Identifier ICON_LMB = id("icons/lmb.png");
+    public static final Identifier ICON_RMB = id("icons/rmb.png");
     public static final Identifier DOT              = id("mouse_dot.png");
 }

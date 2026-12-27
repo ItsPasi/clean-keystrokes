@@ -3,6 +3,7 @@ package com.clean.keystrokes.display.config;
 import com.clean.keystrokes.CleanKeyStrokes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -12,6 +13,10 @@ import java.nio.file.Path;
 public class KeystrokeConfig {
 
     public enum CornerPosition { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, CUSTOM }
+
+    public enum CpsDisplay { ALWAYS_SHOW, WHILE_CLICKING, OFF }
+
+    public enum SpacebarAppearance { ASSIGNED_KEY, SYMBOL, ICON }
 
     public enum ColorPreset {
         CLASSIC("Classic", 0xFFFFFFFF, 0xAA000000, 0xFF000000, 0xAAFFFFFF),
@@ -106,6 +111,12 @@ public class KeystrokeConfig {
     public boolean useCustomTextShadowColor    = false;
     public int  keyTextShadowColor             = DEFAULT_KEY_TEXT_SHADOW_COLOR;
     public int  keyPressedTextShadowColor      = DEFAULT_KEY_PRESSED_TEXT_SHADOW_COLOR;
+    public boolean useWasdIcons               = false;
+    public SpacebarAppearance spacebarAppearance = SpacebarAppearance.SYMBOL;
+    public boolean useShiftSprintIcons        = false;
+    public boolean useMouseButtonIcons        = false;
+    public CpsDisplay cpsDisplay              = CpsDisplay.WHILE_CLICKING;
+    public boolean hudVisible                  = true;
     public boolean showSneakSprintRow          = true;
     public ColorPreset colorPreset             = ColorPreset.CLASSIC;
 
@@ -120,10 +131,6 @@ public class KeystrokeConfig {
         return instance;
     }
 
-    public static Path getPath() {
-        return PATH;
-    }
-
     public static void load() {
         if (Files.exists(PATH)) {
             try {
@@ -132,6 +139,12 @@ public class KeystrokeConfig {
                     CleanKeyStrokes.LOGGER.warn("Config file '{}' was empty or invalid, using defaults.", PATH);
                     instance = new KeystrokeConfig();
                 }
+                if (instance.cpsDisplay == null) {
+                    instance.cpsDisplay = CpsDisplay.WHILE_CLICKING;
+                }
+                if (instance.spacebarAppearance == null) {
+                    instance.spacebarAppearance = SpacebarAppearance.SYMBOL;
+                }
                 if (instance.colorPreset == null) {
                     instance.colorPreset = instance.matchesKnownPreset();
                 }
@@ -139,7 +152,7 @@ public class KeystrokeConfig {
                     instance.save();
                 }
                 return;
-            } catch (IOException e) {
+            } catch (IOException | JsonParseException | IllegalStateException e) {
                 CleanKeyStrokes.LOGGER.error("Failed to read config '{}'. Using defaults.", PATH, e);
             }
         }
