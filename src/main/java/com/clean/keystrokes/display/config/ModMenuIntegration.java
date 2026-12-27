@@ -16,14 +16,8 @@ import java.lang.reflect.Proxy;
 
 public class ModMenuIntegration implements ModMenuApi {
 
-    private static final Identifier PRESET_PREVIEW = new Identifier(
-            CleanKeyStrokes.MOD_ID,
-            "textures/gui/presets/preset_overview.png"
-    );
-    private static final Identifier PRESET_PREVIEW_WEBP = new Identifier(
-            CleanKeyStrokes.MOD_ID,
-            "textures/gui/presets/preset_overview.webp"
-    );
+    private static final Identifier PRESET_PREVIEW = Identifier.tryParse(CleanKeyStrokes.MOD_ID + ":textures/gui/presets/preset_overview.png");
+    private static final Identifier PRESET_PREVIEW_WEBP = Identifier.tryParse(CleanKeyStrokes.MOD_ID + ":textures/gui/presets/preset_overview.webp");
     private static final int PRESET_PREVIEW_WIDTH = 1422;
     private static final int PRESET_PREVIEW_HEIGHT = 2142;
 

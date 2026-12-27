@@ -40,7 +40,7 @@ public class KeystrokeHud {
         try {
             Object debugHud = invokeNoArg(client, "getDebugHud", "method_53526");
             if (debugHud != null) {
-                Object shown = invokeNoArg(debugHud, "shouldShowDebugHud", "method_53528");
+                Object shown = invokeNoArg(debugHud, "shouldShowDebugHud", "method_53536");
                 if (shown instanceof Boolean) {
                     return (Boolean) shown;
                 }
@@ -74,7 +74,7 @@ public class KeystrokeHud {
 
     private Object readField(Object target) {
         Class<?> type = target.getClass();
-        for (String name : new String[]{"debugEnabled", "field_1843"}) {
+        for (String name : new String[]{"debugEnabled", "field_1866"}) {
             try {
                 java.lang.reflect.Field field = type.getField(name);
                 field.setAccessible(true);
